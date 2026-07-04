@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔮 你的神隊友上線！1分鐘測出你的「精緻省時指數」👑✨</title>
+    <style>
+        :root {
+            --primary-color: #ff8fa3;
+            --secondary-color: #fff0f3;
+            --text-color: #4a4a4a;
+            --accent-color: #ff4d6d;
+            --border-radius: 16px;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            background-color: #fff5f6;
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .survey-container {
+            background-color: #ffffff;
+            max-width: 680px;
+            width: 100%;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 30px rgba(255, 143, 163, 0.15);
+            padding: 40px 30px;
+            border: 2px solid var(--secondary-color);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .header h1 {
+            color: var(--accent-color);
+            font-size: 24px;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .header p {
+            font-size: 15px;
+            color: #666;
+            line-height: 1.8;
+            background-color: var(--secondary-color);
+            padding: 15px;
+            border-radius: 12px;
+            margin: 0;
+        }
+
+        .question-block {
+            margin-bottom: 35px;
+            padding-bottom: 25px;
+            border-bottom: 1px dashed var(--primary-color);
+        }
+
+        .question-block:last-of-type {
+            border-bottom: none;
+            margin-bottom: 25px;
+        }
+
+        .question-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        .question-title span.badge {
+            background-color: var(--primary-color);
+            color: white;
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 20px;
+            margin-left: 8px;
+            vertical-align: middle;
+            font-weight: normal;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-item {
+            position: relative;
+        }
+
+        .option-item input[type="radio"],
+        .option-item input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+            height: 0;
+            width: 0;
+        }
+
+        .option-label {
+            display: block;
+            padding: 14px 16px 14px 45px;
+            background-color: #fafafa;
+            border: 2px solid #eeeeee;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 1.5;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .option-label:hover {
+            background-color: var(--secondary-color);
+            border-color: var(--primary-color);
+        }
+
+        /* 自訂核取方塊與單選鈕外觀 */
+        .option-label::before {
+            content: "";
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            border: 2px solid #ccc;
+            background-color: #fff;
+            transition: all 0.2s ease;
+        }
+
+        /* 單選題圓圈形狀 */
+        .question-block[data-type="single"] .option-label::before {
+            border-radius: 50%;
+        }
+
+        /* 複選題方形圓角 */
+        .question-block[data-type="multiple"] .option-label::before {
+            border-radius: 4px;
+        }
+
+        /* 點選後的標籤外觀樣式 */
+        .option-item input:checked + .option-label {
+            background-color: var(--secondary-color);
+            border-color: var(--accent-color);
+            color: #111;
+            font-weight: 500;
+        }
+
+        .option-item input:checked + .option-label::before {
+            border-color: var(--accent-color);
+            background-color: var(--accent-color);
+        }
+
+        /* 點選後的勾勾/圓點符號 */
+        .option-item input:checked + .option-label::after {
+            content: "";
+            position: absolute;
+            left: 23px;
+            top: 50%;
+            transform: translateY(-50%) rotate(45deg);
+            width: 5px;
+            height: 10px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+        }
+
+        .question-block[data-type="single"] .option-item input:checked + .option-label::after {
+            left: 22px;
+            width: 6px;
+            height: 6px;
+            background-color: white;
+            border: none;
+            border-radius: 50%;
+            transform: translateY(-50%);
+        }
+
+        .submit-btn {
+            display: block;
+            width: 100%;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 16px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.3);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .submit-btn:hover {
+            background-color: #ff1a43;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 77, 109, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+<div class="survey-container">
+    <div class="header">
+        <h1>🔮 你的神隊友上線！<br>1分鐘測出你的「精緻省時指數」👑✨</h1>
+        <p>哈囉！👋 每天早上都在鏡子前跟眉毛大戰 300 回合嗎？💥<br>
+        還是口罩一拿下來，唇色慘白到一直被同事問「你是不是生病了」？ 😱💦<br><br>
+        花 1 分鐘填寫這份超佛系問卷 📝，跟我們聊聊你的日常困擾 💬，一起解鎖「素顏也超有氣色」的秘密吧！ 🔓💖</p>
+    </div>
+
+    <form id="surveyForm" onsubmit="alert('謝謝你的填寫！我們會認真閱讀你的心聲 💖✨'); return false;">
+        
+        <div class="question-block" data-type="single">
+            <div class="question-title">Q1. 每天早上化妝，哪一個「大魔王」最常讓你理智線斷掉？ 🤬💥 <span class="badge">單選</span></div>
+            <div class="options-list">
+                <div class="option-item">
+                    <input type="radio" id="q1_1" name="q1" value="1" required>
+                    <label class="option-label" for="q1_1">🤨 <strong>無眉道人超焦慮：</strong> 兩邊眉毛永遠畫不對稱，擦掉重畫直接遲到 10 分鐘！</label>
+                </div>
+                <div class="option-item">
+                    <input type="radio" id="q1_2" name="q1" value="2">
+                    <label class="option-label" for="q1_2">💄 <strong>氣色絕緣體：</strong> 不擦口紅就像生病，吃個飯、喝杯水，唇色就掉得一乾二淨！</label>
+                </div>
+                <div class="option-item">
+                    <input type="radio" id="q1_3" name="q1" value="3">
+                    <label class="option-label" for="q1_3">👁️ <strong>眼妝偏執狂：</strong> 眼線一高一低、睫毛膏刷成蟑螂腳，一整天心情直接差一半。</label>
+                </div>
+                <div class="option-item">
+                    <input type="radio" id="q1_4" name="q1" value="4">
+                    <label class="option-label" for="q1_4">👺 <strong>底妝面具人：</strong> 遮瑕、粉底擦超厚，結果一出油、流汗整張臉開始土石流。</label>
+                </div>
+                <div class="option-item">
+                    <input type="radio" id="q1_5" name="q1" value="5">
+                    <label class="option-label" for="q1_5">💤 <strong>佛系素顏派：</strong> 老娘不化妝！多睡 15 分鐘才是真理（但有時候還是想偷偷變美…）</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="question-block" data-type="single">
+            <div class="question-title">Q2. 誠實招來！🫣 你跟「半永久紋繡」的距離是？ <span class="badge">單選</span></div>
+            <div class="options-list">
+                <div class="option-item">
+                    <input type="radio" id="q2_1" name="q2" value="1" required>
+                    <label class="option-label" for="q2_1">🏎️ <strong>老司機了：</strong> 霧眉或霧唇我早就做過，每天都在享受「多睡半小時」的人生！</label>
+                </div>
+                <div class="option-item">
+                    <input type="radio" id="q2_2" name="q2" value="2">
+                    <label class="option-label" for="q2_2">🌓 <strong>半熟新手：</strong> 只有體驗過其中一種（霧眉/霧唇），另一個還在觀望中。</label>
+                </div>
+                <div class="option-item">
+                    <input type="radio" id="q2_3" name="q2" value="3">
+                    <label class="option-label" for="q2_3">🧐 <strong>心動密謀中：</strong> 還沒做過，但我的 IG 收藏夾裡已經躺了滿滿的作品集！</label>
+                </div>
+                <div class="option-item">
+                    <input type="radio" id="q2_4" name="q2" value="4">
+                    <label class="option-label" for="q2_4">🏃‍♂️ <strong>純粹路過：</strong> 目前還沒嘗試過，單純想看看到底在夯什麼？</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="question-block" data-type="multiple">
+            <div class="question-title">Q3. 如果有一天你決定衝一波去霧眉/霧唇，最打動你的理由是？ 🎯✨ <span class="badge" style="background-color:#6c757d;">複選，最多 2 項</span></div>
+            <div class="options-list">
+                <div class="option-item">
+                    <input type="checkbox" id="q3_1" name="q3" value="1">
+                    <label class="option-label" for="q3_1">⏰ <strong>早上想多睡半小時！</strong> 體驗什麼叫「醒來就長這樣」的快樂。</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="q3_2" name="q3" value="2">
+                    <label class="option-label" for="q3_2">🧬 <strong>拯救原生悲劇：</strong> 救救我的稀疏眉、暗沉唇，重新找回自信！</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="q3_3" name="q3" value="3">
+                    <label class="option-label" for="q3_3">🎨 <strong>拯救手殘黨：</strong> 術業有專攻，把靈魂之窗交給專業的來，我自己畫真的會翻車。</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="q3_4" name="q3" value="4">
+                    <label class="option-label" for="q3_4">🏊‍♀️ <strong>戶外運動必備：</strong> 游泳、流汗、去海邊，全世界都在掉色，只有我依然精緻！</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="q3_5" name="q3" value="5">
+                    <label class="option-label" for="q3_5">🔥 <strong>被朋友推坑：</strong> 身邊姊妹做完太美，天天在我耳邊瘋狂縱火、集體推坑。</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="question-block" data-type="multiple">
+            <div class="question-title">Q4. 在挑選紋繡店家時，哪一個條件會讓你直接「一秒被圈粉」？ 😍💘 <span class="badge" style="background-color:#6c757d;">複選，最多 2 項</span></div>
+            <div class="options-list">
+                <div class="option-item">
+                    <input type="checkbox" id="q4_1" name="q4" value="1">
+                    <label class="option-label" for="q4_1">🪄 <strong>神仙美感作品：</strong> 風格自然、不呆板，能完美客製化我的臉型。</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="q4_2" name="q4" value="2">
+                    <label class="option-label" for="q4_2">🪙 <strong>荷包友善價格：</strong> CP值要高！最好有佛心推廣價或姊妹同行優惠。</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="q4_3" name="q4" value="3">
+                    <label class="option-label" for="q4_3">🧼 <strong>潔癖級衛生安全：</strong> 一人一套拋棄式針具、色料安全，這點絕對不能妥協！</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="q4_4" name="q4" value="4">
+                    <label class="option-label" for="q4_4">🏆 <strong>神級好評/證照：</strong> 網路上零負評、操作師經歷豐富，去的時候才安心。</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="q4_5" name="q4" value="5">
+                    <label class="option-label" for="q4_5">📍 <strong>懶人首選地點：</strong> 離捷運站近、交通方便，做完還能順便去逛街。</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="question-block" data-type="multiple">
+            <div class="question-title">Q5. 實話實說，你遲遲不敢跨出第一步的「最大心魔」是？ 👻👻 <span class="badge" style="background-color:#6c757d;">複選，最多 2 項</span></div>
+            <div class="options-list">
+                <div class="option-item">
+                    <input type="checkbox" id="q5_1" name="q5" value="1">
+                    <label class="option-label" for="q5_1">🖍️ <strong>怕痛、怕變蠟筆小新：</strong> 很怕結痂期像兩條海苔貼在臉上，出門會被朋友笑死。</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="q5_2" name="q5" value="2">
+                    <label class="option-label" for="q5_2">🌋 <strong>怕翻車不適合自己：</strong> 萬一做壞了很難洗掉，每天照鏡子會哭出來。</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="q5_3" name="q5" value="3">
+                    <label class="option-label" for="q5_3">💸 <strong>預算有限：</strong> 摸摸荷包，還在等一個讓自己狠狠心花下去的衝動。</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="q5_4" name="q5" value="4">
+                    <label class="option-label" for="q5_4">🎨 <strong>擔心變色：</strong> 聽說以前的會變藍變紅？我很怕幾年後眉毛褪色變得很尷尬。</label>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="submit-btn">✨ 送出問卷，一秒變精緻！ ✨</button>
+    </form>
+</div>
+
+<script>
+    // 限制複選題最多勾選數量的 JS 函數
+    function limitCheckbox(name, maxAllowed) {
+        const checkboxes = document.querySelectorAll(`input[name="${name}"]`);
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', () => {
+                const checkedCount = document.querySelectorAll(`input[name="${name}"]:checked`).length;
+                if (checkedCount > maxAllowed) {
+                    checkbox.checked = false; // 取消當前勾選
+                    alert(`這題最多只能選 ${maxAllowed} 個喔！😜`);
+                }
+            });
+        });
+    }
+
+    // 套用規則：Q3, Q4, Q5 最多只能選 2 項
+    limitCheckbox('q3', 2);
+    limitCheckbox('q4', 2);
+    limitCheckbox('q5', 2);
+</script>
+
+</body>
+</html>
